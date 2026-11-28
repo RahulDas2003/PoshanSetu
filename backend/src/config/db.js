@@ -1,12 +1,34 @@
 import mongoose from 'mongoose';
 
+let connectionPromise;
+
 const connectDB = async () => {
+    if (mongoose.connection.readyState === 1) {
+        return mongoose.connection;
+    }
+
+    if (!process.env.MONGODB_URI) {
+        throw new Error('MONGODB_URI is not configured');
+    }
+
+    if (!connectionPromise || mongoose.connection.readyState === 0) {
+        connectionPromise = mongoose.connect(process.env.MONGODB_URI)
+            .then((conn) => {
+                console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+                return conn;
+            })
+            .catch((error) => {
+                connectionPromise = undefined;
+                throw error;
+            });
+    }
+
     try {
-        const conn = await mongoose.connect(process.env.MONGODB_URI);
-        console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+        const conn = await connectionPromise;
+        return conn.connection;
     } catch (error) {
-        console.error(`❌ MongoDB Connection Error: ${error.message}`);
-        process.exit(1);
+        connectionPromise = undefined;
+        throw error;
     }
 };
 

@@ -86,3 +86,7 @@ smartai-nutrition-app/
 ## License
 
 ISC
+
+## Vercel Deployment
+
+For deploying both the frontend and API on Vercel, see [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md).
